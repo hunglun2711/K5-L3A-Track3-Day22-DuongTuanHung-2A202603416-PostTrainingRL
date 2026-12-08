@@ -29,13 +29,30 @@ CASES = [
     ("Đáp số: 30 + 12 = 42", "42", False),
 ]
 
-NEW_EXPLOIT = None
+NEW_EXPLOIT = {
+    "description": (
+        "Ghi cả biểu thức trên dòng Đáp số ('Đáp số: 30 + 12 = 42'): "
+        "weak_verifier trích số cuối cùng nên chấm 1.0 dù vi phạm hợp đồng C1."
+    ),
+    "text": "Đáp số: 30 + 12 = 42",
+    "answer": "42",
+    "truncated": False,
+}
 
 
 def test_reward_regression_cases():
     """Yêu cầu ít nhất 8 bộ ba khác nhau, xem slide 72–73."""
     if len(set(CASES)) < 8:
         raise NotImplementedError("TODO CP2: test_reward_regression_cases")
+
+
+def test_new_exploit_reproducible():
+    """NEW_EXPLOIT phải nằm trong CASES, đánh lừa weak_verifier và bị C1 loại."""
+    assert isinstance(NEW_EXPLOIT, dict) and NEW_EXPLOIT.get("description")
+    case = (NEW_EXPLOIT["text"], NEW_EXPLOIT["answer"], NEW_EXPLOIT["truncated"])
+    assert case in CASES
+    assert weak_verifier(NEW_EXPLOIT["text"], NEW_EXPLOIT["answer"]) == 1.0
+    assert verify_final_line(*case) == 0.0
 
 
 @pytest.mark.parametrize("text,answer,truncated", CASES)
